@@ -11,8 +11,8 @@ namespace ThemePlate\Enqueue;
 
 class EnqueueManager {
 
-	private Dynamic $dynamic;
-	private CustomData $custom_data;
+	private readonly Dynamic $dynamic;
+	private readonly CustomData $custom_data;
 	private bool $is_registered = false;
 
 

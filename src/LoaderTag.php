@@ -11,9 +11,6 @@ namespace ThemePlate\Enqueue;
 
 abstract class LoaderTag {
 
-	/** @var array<string, mixed> */
-	protected array $dependencies;
-
 	public const MAIN_PROPERTY = '';
 
 	public const ATTRIBUTES = array(
@@ -30,10 +27,9 @@ abstract class LoaderTag {
 	/**
 	 * @param array<string, mixed> $dependencies List of dependencies to be handled with their attributes
 	 */
-	public function __construct( array $dependencies ) {
-
-		$this->dependencies = $dependencies;
-
+	public function __construct(
+		protected array $dependencies,
+	) {
 	}
 
 
@@ -74,7 +70,7 @@ abstract class LoaderTag {
 		$custom = array_filter(
 			$data,
 			function ( $key ): bool {
-				return 'data-' === substr( $key, 0, 5 );
+				return str_starts_with( $key, 'data-' );
 			},
 			ARRAY_FILTER_USE_KEY
 		);
