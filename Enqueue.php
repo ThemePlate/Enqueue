@@ -49,7 +49,7 @@ class Enqueue {
 			return;
 		}
 
-		_deprecated_function( __METHOD__, '2.0.0', esc_attr( __CLASS__ . '::' . $type ) );
+		_deprecated_function( __METHOD__, '2.0.0', esc_attr( self::class . '::' . $type ) );
 		self::instance()->$type( $handle );
 
 	}

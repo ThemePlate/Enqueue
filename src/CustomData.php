@@ -46,7 +46,7 @@ class CustomData {
 				continue;
 			}
 
-			$type = get_class( $dependencies );
+			$type = $dependencies::class;
 			$type = strtolower( substr( $type, 3 ) );
 
 			foreach ( $dependencies->registered as $dependency ) {
