@@ -9,23 +9,35 @@
 
 namespace ThemePlate;
 
-use ThemePlate\Enqueue\CustomData;
-use ThemePlate\Enqueue\Dynamic;
+use ThemePlate\Enqueue\EnqueueManager;
 
 class Enqueue {
 
-	private static Dynamic $dynamic;
+	private static ?EnqueueManager $manager = null;
+
+	/**
+	 * @deprecated 3.0.0 Pass the priority to `Enqueue::instance()->register()`.
+	 */
 	public static int $priority = 10;
 
 
+	public static function instance(): EnqueueManager {
+
+		if ( ! self::$manager instanceof EnqueueManager ) {
+			self::$manager = new EnqueueManager();
+		}
+
+		return self::$manager;
+
+	}
+
+
+	/**
+	 * @deprecated 3.0.0 Use `Enqueue::instance()->register()`.
+	 */
 	public static function init(): void {
 
-		$custom_data   = new CustomData();
-		self::$dynamic = new Dynamic();
-
-		add_action( 'wp_enqueue_scripts', array( $custom_data, 'init' ), PHP_INT_MAX );
-		add_action( 'wp_enqueue_scripts', array( $custom_data, 'action' ), PHP_INT_MAX );
-		add_action( 'wp_enqueue_scripts', array( self::$dynamic, 'action' ), self::$priority );
+		self::instance()->register( self::$priority );
 
 	}
 
@@ -38,23 +50,31 @@ class Enqueue {
 		}
 
 		_deprecated_function( __METHOD__, '2.0.0', esc_attr( __CLASS__ . '::' . $type ) );
-		self::$dynamic->$type( $handle );
+		self::instance()->$type( $handle );
 
 	}
 
 
-	/** @param array<string, mixed> $data */
+	/**
+	 * @deprecated 3.0.0 Use `Enqueue::instance()->script()`.
+	 *
+	 * @param array<string, mixed> $data
+	 */
 	public static function script( string $handle, string $src = '', array $data = array() ): void {
 
-		self::$dynamic->script( $handle, $src, $data );
+		self::instance()->script( $handle, $src, $data );
 
 	}
 
 
-	/** @param array<string, mixed> $data */
+	/**
+	 * @deprecated 3.0.0 Use `Enqueue::instance()->style()`.
+	 *
+	 * @param array<string, mixed> $data
+	 */
 	public static function style( string $handle, string $src = '', array $data = array() ): void {
 
-		self::$dynamic->style( $handle, $src, $data );
+		self::instance()->style( $handle, $src, $data );
 
 	}
 
