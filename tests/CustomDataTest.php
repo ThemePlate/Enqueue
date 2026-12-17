@@ -9,8 +9,9 @@ namespace Tests;
 use Brain\Monkey;
 use PHPUnit\Framework\TestCase;
 use ThemePlate\Enqueue\CustomData;
-use function Brain\Monkey\Functions\expect;
-use function Brain\Monkey\Functions\stubEscapeFunctions;
+use ThemePlate\Enqueue\LoaderTag;
+use ThemePlate\Enqueue\ScriptsTag;
+use ThemePlate\Enqueue\StylesTag;
 
 class CustomDataTest extends TestCase {
 	protected function setUp(): void {
@@ -23,43 +24,16 @@ class CustomDataTest extends TestCase {
 		parent::tearDown();
 	}
 
-	/** @return array<string, array{string}> */
-	public function for_methods_will_trigger_an_error_on_unwanted_type(): array {
-		return array(
-			'with unknown type passed'   => array( 'try' ),
-			'with incorrect type passed' => array( 'StYlE' ),
-		);
+	public function test_removed_methods_are_gone(): void {
+		$this->assertFalse( method_exists( CustomData::class, 'filter' ) );
+		$this->assertFalse( method_exists( CustomData::class, 'add' ) );
 	}
 
-	/**
-	 * @dataProvider for_methods_will_trigger_an_error_on_unwanted_type
-	 */
-	public function test_add_method_asset_triggers_an_error_on_unwanted_type( string $type ): void {
-		stubEscapeFunctions();
-		expect( '_doing_it_wrong' )->withAnyArgs()->once();
-
-		( new CustomData() )->add( $type, '', array() );
-
-		$this->assertFalse( has_filter( $type . '_loader_tag' ) );
-	}
-
-	/**
-	 * @dataProvider for_methods_will_trigger_an_error_on_unwanted_type
-	 */
-	public function test_filter_method_data_triggers_an_error_on_unwanted_type( string $type ): void {
-		stubEscapeFunctions();
-		expect( '_doing_it_wrong' )->withAnyArgs()->once();
-
-		( new CustomData() )->filter( array(), $type );
-
-		$this->assertFalse( has_filter( $type . '_loader_tag' ) );
-	}
-
-	/** @return array<string, array{string, array<string, mixed>, array<string, mixed>}> */
+	/** @return array<string, array{class-string<LoaderTag>, array<string, mixed>, array<string, mixed>}> */
 	public function for_filter_only_return_wanted_attributes(): array {
 		return array(
 			'with script and wanted attributes' => array(
-				'scripts',
+				ScriptsTag::class,
 				array(
 					'async'       => true,
 					'crossorigin' => 'anonymous',
@@ -75,7 +49,7 @@ class CustomDataTest extends TestCase {
 				),
 			),
 			'with style and wanted attributes'  => array(
-				'styles',
+				StylesTag::class,
 				array(
 					'hreflang'       => 'en-tl',
 					'referrerpolicy' => 'origin',
@@ -93,16 +67,12 @@ class CustomDataTest extends TestCase {
 	/**
 	 * @dataProvider for_filter_only_return_wanted_attributes
 	 *
+	 * @param class-string<LoaderTag> $tag
 	 * @param array<string, mixed> $data
 	 * @param array<string, mixed> $expected
 	 */
-	public function test_filter_only_return_wanted_attributes( string $type, array $data, array $expected ): void {
-		stubEscapeFunctions();
-		expect( '_deprecated_function' )->withAnyArgs()->once();
-
-		$actual = ( new CustomData() )->filter( $data, $type );
-
-		$this->assertSame( $expected, $actual );
+	public function test_filter_only_return_wanted_attributes( string $tag, array $data, array $expected ): void {
+		$this->assertSame( $expected, $tag::filter_attributes( $data ) );
 	}
 
 	/** @return array<string, array{string, bool}> */

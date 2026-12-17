@@ -20,40 +20,6 @@ class CustomData {
 	private array $styles = array();
 
 
-	/**
-	 * @param array<string, mixed> $data
-	 *
-	 * @return array<string, mixed>
-	 */
-	public function filter( array $data, string $type ): array {
-
-		if ( ! in_array( $type, array( 'scripts', 'styles' ), true ) ) {
-			_doing_it_wrong( __METHOD__, esc_attr( 'Only "scripts" and "styles" are known types' ), '2.3.0' );
-			return array();
-		}
-
-		_deprecated_function( __METHOD__, '2.4.0', esc_html( __NAMESPACE__ . '\\' . ucfirst( $type ) . 'Tag::filter_attributes' ) );
-
-		return ( 'scripts' === $type ? ScriptsTag::filter_attributes( $data ) : StylesTag::filter_attributes( $data ) );
-
-	}
-
-
-	/** @param array<string, mixed> $data */
-	public function add( string $type, string $handle, array $data ): void {
-
-		if ( ! in_array( $type, array( 'script', 'style' ), true ) ) {
-			_doing_it_wrong( __METHOD__, esc_attr( 'Only "script" and "style" are known types' ), '2.2.0' );
-			return;
-		}
-
-		_deprecated_function( __METHOD__, '2.4.0', esc_html( self::class . '::' . $type ) );
-
-		$this->{$type . 's'}[ $handle ] = $data;
-
-	}
-
-
 	/** @param array<string, mixed> $data */
 	public function script( string $handle, array $data ): void {
 
