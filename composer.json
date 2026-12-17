@@ -23,7 +23,7 @@
 		"analyse": "themeplate analyse",
 		"lint": "themeplate lint",
 		"fix": "themeplate fix",
-		"test": "themeplate test --type base",
+		"test": "themeplate test",
 		"test:unit": "themeplate test --type unit",
 		"test:integration": "themeplate test --type integration"
 	},
